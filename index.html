@@ -250,6 +250,8 @@ function buildMods(payload) {
 const LOGO_SRC = "mylogo.jpg";
 const LOGO_RATIO = 0.2; // ขนาดรูปเทียบกับ QR (ไม่ควรเกิน 0.25 ไม่งั้นสแกนยาก)
 const logoImg = new Image();
+logoImg.onerror = () => console.warn("โหลดรูปกลาง QR ไม่สำเร็จ: " + LOGO_SRC + " (เช็กว่าอัปโหลดไฟล์นี้ไว้ข้าง index.html และชื่อตรงกัน)");
+logoImg.onload = () => { if (current && performance.now() - startT >= TOTAL) drawQR($("#qr").getContext("2d"), 640, 1e9); };
 logoImg.src = LOGO_SRC;
 function rrect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -260,7 +262,8 @@ function drawLogo(ctx, size, t) {
   const k = Math.min(Math.max((t - 650) / 450, 0), 1); if (k <= 0) return;
   const s = size * LOGO_RATIO * ease(k), pad = size * 0.012, x = (size - s) / 2, y = (size - s) / 2;
   ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; rrect(ctx, x - pad, y - pad, s + pad * 2, s + pad * 2, s * 0.24); ctx.fill();
-  ctx.save(); rrect(ctx, x, y, s, s, s * 0.22); ctx.clip(); ctx.drawImage(logoImg, x, y, s, s); ctx.restore();
+  const iw = logoImg.naturalWidth, ih = logoImg.naturalHeight, m = Math.min(iw, ih); // ครอปตรงกลางเป็นจัตุรัส ไม่ให้รูปเพี้ยน
+  ctx.save(); rrect(ctx, x, y, s, s, s * 0.22); ctx.clip(); ctx.drawImage(logoImg, (iw - m) / 2, (ih - m) / 2, m, m, x, y, s, s); ctx.restore();
 }
 function drawQR(ctx, size, t) {
   const pad = 2, cell = size / (n + pad * 2);
